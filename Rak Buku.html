@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f4ed">
+  <meta name="description" content="Rak buku pribadi dan pembaca PDF serta EPUB yang nyaman, bisa dipakai offline.">
+  <title>Ruang Baca — Rak novelmu, ruang tenangmu</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&family=Literata:opsz,wght@7..72,400;7..72,500&display=swap" rel="stylesheet">
+  <script src="./vendor/pdf.min.js"></script>
+  <script src="./vendor/jszip.min.js"></script>
+  <script src="./vendor/epub.min.js"></script>
+  <style>
+    :root{--bg:#f7f4ed;--paper:#fffefa;--ink:#28362f;--muted:#758078;--line:#e7e5dc;--green:#466a54;--green2:#edf2eb;--gold:#d4a467;--shadow:0 12px 35px #3443380b;--reader-bg:#f8f3e8;--reader-ink:#34352f}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",sans-serif;font-size:14px}button,input,select{font:inherit}button{cursor:pointer;color:inherit}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #91b79d;outline-offset:2px}.app{min-height:100vh}.topbar{height:74px;padding:0 clamp(20px,5vw,76px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#f7f4edeb;position:sticky;top:0;z-index:5;backdrop-filter:blur(16px)}.brand{display:flex;align-items:center;gap:12px;border:0;background:none;text-align:left}.brand-mark{width:38px;height:38px;border-radius:13px;background:var(--green);display:grid;place-items:center;color:#fff}.brand-mark svg{width:22px}.brand-name{font-family:"DM Serif Display",serif;font-size:22px;letter-spacing:-.4px}.brand-tag{font-size:11px;color:var(--muted);margin-top:1px}.nav-actions,.row,.toolbar,.reader-actions,.stats{display:flex;align-items:center;gap:10px}.icon-btn,.soft-btn,.primary-btn,.text-btn,.round-btn{border:1px solid var(--line);background:var(--paper);border-radius:11px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.18s ease}.icon-btn:hover,.soft-btn:hover,.round-btn:hover{border-color:#b9c9b8;background:#fff}.icon-btn{width:40px;height:40px;color:var(--muted)}.icon-btn svg,.soft-btn svg,.primary-btn svg,.reader-actions svg,.round-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.primary-btn{border:0;background:var(--green);color:white;padding:11px 17px;font-weight:600;box-shadow:0 5px 14px #466a5423}.primary-btn:hover{background:#385942;transform:translateY(-1px)}.soft-btn{padding:10px 13px;color:var(--ink)}.text-btn{border:0;background:none;padding:7px;color:var(--green);font-weight:600}.main{max-width:1160px;margin:0 auto;padding:43px 28px 60px}.greeting{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:32px}.eyebrow{text-transform:uppercase;letter-spacing:1.7px;font-size:10px;font-weight:700;color:#9a8668}.greeting h1{font:400 clamp(30px,4vw,43px)/1.15 "DM Serif Display",serif;letter-spacing:-.6px;margin:10px 0 8px}.greeting p{color:var(--muted);margin:0;line-height:1.7}.stats{gap:26px;margin:4px 0 3px}.stat{min-width:76px}.stat strong{font:400 25px "DM Serif Display",serif;display:block}.stat span{font-size:11px;color:var(--muted)}.shelf{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:25px 27px 29px;box-shadow:var(--shadow)}.shelf-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:23px}.shelf-title{font:400 22px "DM Serif Display",serif;margin:0}.shelf-subtitle{color:var(--muted);font-size:12px;margin:5px 0 0}.shelf-tools{display:flex;gap:9px;align-items:center}.search{height:39px;width:min(230px,32vw);border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 12px;outline:none}.search:focus{border-color:#90aa93}.select{height:39px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:0 10px;color:var(--muted);font-size:12px}.book-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(174px,1fr));gap:22px 18px}.book-card{min-width:0;position:relative;cursor:pointer;border-radius:12px;transition:transform .2s}.book-card:hover{transform:translateY(-4px)}.cover{height:210px;border-radius:11px;position:relative;overflow:hidden;padding:18px 16px;color:#fff;box-shadow:0 9px 16px #2b38251c;isolation:isolate}.cover:before{content:"";position:absolute;inset:0;background:linear-gradient(145deg,#ffffff22,transparent 42%,#16271d40);z-index:-1}.cover:after{content:"";position:absolute;inset:9px;border:1px solid #ffffff44;border-radius:6px;z-index:-1}.cover-title{font:400 22px/1.1 "DM Serif Display",serif;max-width:150px;overflow-wrap:anywhere;text-shadow:0 2px 8px #0002}.cover-author{font-size:9px;opacity:.85;margin-top:8px;letter-spacing:.5px}.cover-kicker{position:absolute;bottom:22px;left:17px;font-size:8px;letter-spacing:2px;text-transform:uppercase;opacity:.8}.cover-spine{position:absolute;top:0;left:0;bottom:0;width:8px;background:#00000013}.book-info{padding:11px 2px 0}.book-title{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.book-meta{font-size:11px;color:var(--muted);margin-top:4px;display:flex;justify-content:space-between}.progress-track{height:3px;background:#e9e9e2;border-radius:3px;margin-top:10px;overflow:hidden}.progress-fill{height:100%;background:#79977c;border-radius:3px}.remove-book{position:absolute;right:8px;top:8px;width:30px;height:30px;border:0;border-radius:50%;background:#ffffffdc;color:#525b54;opacity:0;transition:.15s;z-index:1}.book-card:hover .remove-book,.remove-book:focus-visible{opacity:1}.remove-book:hover{background:#fff;color:#a5473d}.empty-state{grid-column:1/-1;border:1px dashed #d7d9d0;border-radius:15px;min-height:246px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}.empty-icon{width:58px;height:58px;border-radius:20px;background:#eff2e9;display:grid;place-items:center;color:var(--green);margin-bottom:14px}.empty-icon svg{width:26px}.empty-state h3{font:400 20px "DM Serif Display",serif;margin:0 0 6px}.empty-state p{color:var(--muted);line-height:1.6;margin:0 0 16px;max-width:350px}.tips{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:23px}.tip{background:#f0eee6;border-radius:12px;padding:15px 16px;display:flex;gap:12px;align-items:flex-start}.tip-icon{width:30px;height:30px;border-radius:10px;background:#fffefa;display:grid;place-items:center;color:var(--green);flex:none}.tip-icon svg{width:16px}.tip strong{font-size:12px}.tip p{font-size:11px;color:var(--muted);margin:4px 0 0;line-height:1.5}.footer-note{text-align:center;color:#969b91;font-size:11px;margin:25px 0 0}
+    .reader{position:fixed;inset:0;z-index:10;background:var(--reader-bg);display:none;grid-template-rows:66px 1fr 58px;color:var(--ink)}.reader.active{display:grid}.reader-bar{display:flex;align-items:center;justify-content:space-between;padding:0 clamp(14px,4vw,56px);background:#fffefa;border-bottom:1px solid #deddd5;gap:14px;z-index:2}.reader-book{min-width:0;display:flex;align-items:center;gap:12px}.reader-book-text{min-width:0}.reader-title{font:400 17px "DM Serif Display",serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.reader-chapter{font-size:10px;color:var(--muted);margin-top:3px}.reader-actions{gap:6px}.reader-actions .icon-btn{width:37px;height:37px;background:transparent}.reader-body{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 0;overflow:hidden;transition:grid-template-columns .25s}.reader-body.translation-open{grid-template-columns:minmax(0,1fr) min(370px,38vw)}.reading-area{overflow:auto;position:relative;padding:38px 25px 48px;display:flex;justify-content:center;scroll-behavior:smooth}.reader-page{width:min(100%,720px);padding:30px clamp(22px,6vw,78px);font:400 19px/1.9 Literata,Georgia,serif;color:var(--reader-ink);background:var(--reader-bg);min-height:100%;overflow-wrap:anywhere}.reader-page p{margin:0 0 1.15em;text-indent:1.25em}.reader-page p:first-child{text-indent:0}.reader-page h1,.reader-page h2,.reader-page h3{text-align:center;font-family:"DM Serif Display",serif;font-weight:400;line-height:1.3;margin:1.4em 0}.reader-page img{max-width:100%;height:auto}.reader-page canvas{max-width:100%;height:auto!important;box-shadow:0 5px 24px #00000014}.reader-page .epub-frame{width:100%;height:100%;min-height:65vh}.reader-page.epub-page{padding:0;min-height:65vh}.page-number{font:11px "DM Sans",sans-serif;color:#9b9b8d;text-align:center;margin-top:26px}.reader-footer{display:flex;align-items:center;justify-content:center;gap:13px;padding:0 20px;background:#fffefa;border-top:1px solid #deddd5}.round-btn{width:34px;height:34px;border-radius:50%;color:#526458}.round-btn:disabled{opacity:.35;cursor:not-allowed}.page-progress{display:flex;align-items:center;gap:11px;width:min(360px,43vw)}.page-progress input{width:100%;accent-color:var(--green)}.page-label{color:var(--muted);font-size:11px;white-space:nowrap}.translation-panel{background:#fffefa;border-left:1px solid #deddd5;overflow:auto;padding:23px 20px 30px;display:none}.translation-open .translation-panel{display:block}.translation-panel h3{font:400 20px "DM Serif Display",serif;margin:0}.translation-panel .trans-help{font-size:11px;line-height:1.6;color:var(--muted);margin:7px 0 17px}.translation-result{font:400 15px/1.8 "DM Sans",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}.translation-source{font:italic 12px/1.6 Literata,serif;color:#898c83;border-top:1px solid var(--line);padding-top:12px;margin-top:15px}.selection-action{position:fixed;z-index:15;display:none;background:#273a2c;color:#fff;border:0;border-radius:8px;padding:8px 11px;box-shadow:0 5px 15px #0002;font-size:12px}.selection-action.show{display:block}.settings-pop,.bookmark-pop{position:fixed;z-index:20;right:25px;top:63px;background:#fffefa;border:1px solid var(--line);border-radius:14px;box-shadow:0 15px 45px #18231b24;padding:17px;width:260px;display:none}.settings-pop.open,.bookmark-pop.open{display:block}.settings-pop h3,.bookmark-pop h3{margin:0 0 13px;font:400 18px "DM Serif Display",serif}.setting-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #efeee9;font-size:12px}.setting-row select{max-width:130px;border:1px solid var(--line);border-radius:7px;padding:5px;background:#fff;color:var(--ink);font-size:11px}.setting-row input[type=checkbox]{accent-color:var(--green)}.theme-options{display:flex;gap:5px}.theme-choice{border:1px solid var(--line);border-radius:7px;background:#fff;padding:6px 8px;font-size:10px}.theme-choice.active{border-color:var(--green);background:var(--green2)}.bookmark-list{display:grid;gap:6px;max-height:230px;overflow:auto}.bookmark-item{border:1px solid var(--line);border-radius:8px;background:transparent;text-align:left;padding:9px 10px;font-size:11px}.bookmark-item:hover{background:var(--green2)}.bookmark-empty{font-size:11px;line-height:1.5;color:var(--muted);margin:0}.modal-backdrop{position:fixed;inset:0;z-index:30;background:#17231b80;display:none;place-items:center;padding:20px}.modal-backdrop.open{display:grid}.modal{width:min(100%,430px);background:#fffefa;border-radius:18px;padding:25px;box-shadow:0 20px 70px #0003}.modal h2{font:400 25px "DM Serif Display",serif;margin:0 0 8px}.modal p{color:var(--muted);line-height:1.65;font-size:13px;margin:0 0 17px}.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}.drop-hint{position:fixed;inset:12px;z-index:50;display:none;border:2px dashed #78927d;border-radius:22px;background:#f7f4edee;place-items:center;font:26px "DM Serif Display",serif;color:var(--green);pointer-events:none}.drop-hint.show{display:grid}.toast{position:fixed;bottom:80px;left:50%;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:#273a2c;color:#fff;padding:11px 16px;border-radius:10px;font-size:12px;transition:.2s;z-index:60;box-shadow:0 5px 18px #0002}.toast.show{opacity:1;transform:translate(-50%,0)}.hidden{display:none!important}.focus-mode .reader-bar,.focus-mode .reader-footer{opacity:.16;transition:opacity .2s}.focus-mode .reader-bar:hover,.focus-mode .reader-footer:hover{opacity:1}
+    body[data-theme="night"]{--bg:#202722;--paper:#2b332d;--ink:#e7e8dd;--muted:#a9b0a7;--line:#3a443c;--green:#93b49a;--green2:#35463a;--reader-bg:#202622;--reader-ink:#d8dacd;--shadow:0 12px 35px #0002}body[data-theme="night"] .topbar{background:#202722eb}body[data-theme="night"] .cover{filter:saturate(.8)}body[data-theme="night"] .tip{background:#303832}body[data-theme="night"] .tip-icon,body[data-theme="night"] .search,body[data-theme="night"] .select{background:#29312b;color:var(--ink)}body[data-theme="night"] .reader-bar,body[data-theme="night"] .reader-footer,body[data-theme="night"] .translation-panel,body[data-theme="night"] .settings-pop,body[data-theme="night"] .modal{background:#2b332d;border-color:#434b44}body[data-theme="night"] .reader-body{color:var(--ink)}body[data-theme="night"] .icon-btn,body[data-theme="night"] .soft-btn,body[data-theme="night"] .round-btn,body[data-theme="night"] .theme-choice{background:#303832;color:var(--ink);border-color:#465047}body[data-theme="night"] .theme-choice.active{background:#35463a}body[data-theme="night"] .empty-state{border-color:#465047}body[data-theme="night"] .progress-track{background:#424a42}body[data-theme="sepia"]{--bg:#f1e7d4;--paper:#fbf4e7;--ink:#493d30;--muted:#897b68;--line:#e3d8c6;--green:#77634a;--green2:#eee4d3;--reader-bg:#f3e8d2;--reader-ink:#463b30}body[data-theme="sepia"] .topbar{background:#f1e7d4eb}
+    @media(max-width:760px){.topbar{height:64px;padding:0 16px}.brand-tag{display:none}.main{padding:29px 16px 40px}.greeting{display:block;margin-bottom:23px}.greeting h1{font-size:34px}.stats{margin-top:20px}.stat{min-width:0}.stats{justify-content:flex-start}.shelf{padding:19px 16px 22px;border-radius:16px}.shelf-head{align-items:flex-start;flex-direction:column;margin-bottom:17px}.shelf-tools{width:100%}.search{width:100%;flex:1}.select{max-width:130px}.book-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}.cover{height:clamp(170px,55vw,235px);padding:15px 13px}.cover-title{font-size:20px}.tips{grid-template-columns:1fr;gap:9px}.tip{padding:12px}.reader{grid-template-rows:58px 1fr 55px}.reader-bar{padding:0 10px;gap:5px}.reader-book{gap:7px}.reader-title{font-size:14px;max-width:36vw}.reader-chapter{max-width:35vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.reader-actions{gap:1px}.reader-actions .icon-btn{width:34px;height:34px}.reader-body.translation-open{grid-template-columns:1fr}.translation-open .reading-area{display:none}.translation-open .translation-panel{border:0}.reader-page{font-size:18px;padding:22px 10px}.reading-area{padding:25px 16px}.settings-pop,.bookmark-pop{right:10px;top:55px}.reader-footer{gap:7px}.page-progress{width:min(250px,60vw)}.footer-note{line-height:1.6}}
+    @media(max-width:380px){.reader-title{max-width:28vw}.reader-actions .icon-btn{width:30px;height:30px}.reader-actions .icon-btn:nth-child(2){display:none}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+  <style>
+    .book-grid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}
+    .soft-btn[hidden]{display:none}
+    .cover{width:100%;height:auto;aspect-ratio:2/3;min-height:0;border-radius:4px 9px 9px 4px;padding:20px 17px 18px 22px;box-shadow:3px 0 0 #d9d6cb,7px 8px 16px #2b38251c}
+    .cover:after{inset:7px 6px 7px 12px;border-radius:2px 6px 6px 2px}
+    .cover-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+    .cover.has-image:before{background:linear-gradient(180deg,#17231b12 5%,#17231b05 42%,#17231b9c 100%)}
+    .cover-spine{width:11px;background:linear-gradient(90deg,#00000036,#ffffff12 48%,#00000012)}
+    .cover-title{position:relative;max-width:100%;font-size:clamp(17px,1.8vw,22px)}
+    .cover-author{position:relative;margin-top:10px}
+    .cover-kicker{left:22px;right:13px;letter-spacing:1px;line-height:1.4}
+    .book-cover-actions{position:absolute;z-index:2;top:8px;right:8px;display:grid;gap:6px}
+    .book-cover-actions button{position:static;inset:auto;width:30px;height:30px;border:0;border-radius:50%;background:#fffef0e8;color:#46564a;display:grid;place-items:center;opacity:0;transition:opacity .15s,background .15s}
+    .book-cover-actions button:hover{background:#fff}
+    .book-cover-actions svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .book-card:hover .book-cover-actions button,.book-cover-actions button:focus-visible{opacity:1}
+    .book-series{font-size:10px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .modal.book-editor{width:min(100%,760px);max-height:92vh;overflow:auto}
+    .editor-header{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:17px}
+    .editor-header h2{margin-bottom:5px}
+    .editor-header p{margin:0}
+    .editor-layout{display:grid;grid-template-columns:180px minmax(0,1fr);gap:24px}
+    .editor-cover{position:relative;overflow:hidden;aspect-ratio:2/3;border-radius:4px 9px 9px 4px;padding:17px 12px 15px 20px;box-shadow:3px 0 0 #d9d6cb,7px 8px 16px #2b38251c;color:#fff;background:linear-gradient(145deg,#597667,#253e36)}
+    .editor-cover:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#17231b12 5%,#17231b05 42%,#17231b9c 100%)}
+    .editor-cover:after{content:"";position:absolute;inset:7px 6px 7px 12px;border:1px solid #ffffff44;border-radius:2px 6px 6px 2px}
+    .editor-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .editor-cover-title,.editor-cover-author{position:relative;text-shadow:0 2px 8px #0006;overflow-wrap:anywhere}
+    .editor-cover-title{font:400 18px/1.15 "DM Serif Display",serif}
+    .editor-cover-author{font-size:9px;margin-top:8px}
+    .editor-cover-controls{display:grid;gap:7px;margin-top:14px}
+    .editor-cover-controls .soft-btn{width:100%;font-size:11px;padding:8px 7px}
+    .editor-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .editor-field{display:grid;gap:5px;min-width:0}
+    .editor-field.full{grid-column:1/-1}
+    .editor-field label{font-size:11px;color:var(--muted);font-weight:600}
+    .editor-field input,.editor-field select,.editor-field textarea{width:100%;min-width:0;border:1px solid var(--line);border-radius:8px;background:#fffefa;padding:9px 10px;color:var(--ink);font-size:12px}
+    .editor-field textarea{min-height:74px;resize:vertical;line-height:1.5}
+    .editor-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+    .editor-actions-right{display:flex;justify-content:flex-end;gap:8px}
+    body[data-theme="night"] .editor-field input,body[data-theme="night"] .editor-field select,body[data-theme="night"] .editor-field textarea{background:#252d27}
+    @media(max-width:600px){.book-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}.book-cover-actions button{opacity:1}.editor-layout{grid-template-columns:115px minmax(0,1fr);gap:14px}.editor-cover{padding:14px 9px 12px 16px}.editor-cover-title{font-size:15px}.editor-cover-author{font-size:8px}.editor-cover-controls .soft-btn{font-size:10px;padding:7px 4px}.editor-fields{gap:9px}.editor-field input,.editor-field select,.editor-field textarea{padding:8px;font-size:11px}.editor-actions{align-items:flex-start;flex-direction:column}.editor-actions-right{width:100%}.editor-actions-right button{flex:1}}
+    @media(max-width:380px){.editor-layout{grid-template-columns:95px minmax(0,1fr);gap:10px}.editor-cover{padding-left:14px}.editor-cover-title{font-size:13px}}
+  </style>
+</head>
+<body>
+  <div class="app" id="home">
+    <header class="topbar">
+      <button class="brand" id="homeBrand" aria-label="Kembali ke rak buku">
+        <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8M8 10h6"/></svg></span>
+        <span><span class="brand-name">Ruang Baca</span><span class="brand-tag">Ruang kecil untuk dunia yang luas</span></span>
+      </button>
+      <div class="nav-actions">
+        <button class="icon-btn" id="homeThemeBtn" aria-label="Ganti tema" title="Tema"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button>
+        <button class="soft-btn" id="installBtn" type="button" hidden>Pasang aplikasi</button>
+        <button class="primary-btn" id="addBookBtn"><svg viewBox="0 0 24 24"><path d="M12 5v14m-7-7h14"/></svg><span>Tambah buku</span></button>
+        <input id="fileInput" type="file" accept=".pdf,.epub,application/pdf,application/epub+zip" multiple hidden>
+      </div>
+    </header>
+    <main class="main">
+      <section class="greeting">
+        <div><div class="eyebrow">SUDUT BACA PRIBADIMU</div><h1>Selamat datang di ruang tenangmu.</h1><p>Ambil jeda. Pilih cerita. Lanjutkan dari halaman terakhir.</p></div>
+        <div class="stats"><div class="stat"><strong id="bookCount">0</strong><span>koleksi buku</span></div><div class="stat"><strong id="readingCount">0</strong><span>sedang dibaca</span></div><div class="stat"><strong id="minutesRead">0</strong><span>menit membaca</span></div></div>
+      </section>
+      <section class="shelf">
+        <div class="shelf-head"><div><h2 class="shelf-title">Rak bukumu</h2><p class="shelf-subtitle" id="shelfSubtitle">Cerita-cerita yang menunggu untuk dibuka kembali.</p></div><div class="shelf-tools"><input class="search" id="searchInput" type="search" placeholder="Cari judul atau penulis..." aria-label="Cari buku"><select class="select" id="sortSelect" aria-label="Urutkan buku"><option value="recent">Terakhir dibaca</option><option value="title">Judul A–Z</option><option value="progress">Progres membaca</option></select></div></div>
+        <div class="book-grid" id="bookGrid"></div>
+      </section>
+      <section class="tips" aria-label="Kenyamanan membaca">
+        <article class="tip"><span class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v18m-8-4 8 4 8-4M4 7l8-4 8 4-8 4z"/><path d="M4 7v10m16-10v10"/></svg></span><div><strong>Ruang baca yang nyaman</strong><p>Atur ukuran teks, jarak baris, dan pilih tema siang, senja, atau malam.</p></div></article>
+        <article class="tip"><span class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16M4 10h10M4 15h7"/><path d="M16 14l4 4-4 4"/></svg></span><div><strong>Terjemahkan saat perlu</strong><p>Pahami teks asing dengan terjemahan ke bahasa Indonesia dalam satu sentuhan.</p></div></article>
+        <article class="tip"><span class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><strong>Lanjutkan kapan saja</strong><p>Progres dan koleksimu tersimpan aman di browser perangkat ini.</p></div></article>
+      </section>
+      <p class="footer-note">Setelah aplikasi dipasang dan dibuka pertama kali saat online, rak serta pembaca PDF/EPUB tersedia offline. Terjemahan memerlukan internet.</p>
+    </main>
+  </div>
+
+  <section class="reader" id="reader" aria-label="Pembaca buku">
+    <header class="reader-bar">
+      <div class="reader-book"><button class="icon-btn" id="closeReader" aria-label="Kembali ke rak" title="Kembali ke rak"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><div class="reader-book-text"><div class="reader-title" id="readerTitle">Membaca</div><div class="reader-chapter" id="readerChapter">Memuat...</div></div></div>
+      <div class="reader-actions">
+        <button class="icon-btn" id="translateBtn" title="Terjemahkan halaman" aria-label="Terjemahkan halaman"><svg viewBox="0 0 24 24"><path d="M4 5h12M10 3v2m4 0c-.5 4-3 7-7 9m-3-7c1 3 4 6 8 7m1 6 4-10 4 10m-6-3h5"/></svg></button>
+        <button class="icon-btn" id="speakBtn" title="Bacakan teks" aria-label="Bacakan teks"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></svg></button>
+        <button class="icon-btn" id="bookmarkBtn" title="Penanda halaman" aria-label="Penanda halaman"><svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></svg></button>
+        <button class="icon-btn" id="readerSettingsBtn" title="Pengaturan membaca" aria-label="Pengaturan membaca"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a7 7 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a7 7 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a7 7 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a7 7 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8z" transform="translate(-1 -1) scale(1.08)"/></svg></button>
+      </div>
+    </header>
+    <div class="reader-body" id="readerBody">
+      <div class="reading-area" id="readingArea"><article class="reader-page" id="readerPage"></article></div>
+      <aside class="translation-panel" id="translationPanel"><h3>Terjemahan</h3><p class="trans-help" id="translationHelp">Teks diterjemahkan ke bahasa Indonesia.</p><div class="translation-result" id="translationResult">Pilih teks lalu tekan tombol terjemahkan, atau terjemahkan halaman ini.</div><div class="translation-source" id="translationSource"></div></aside>
+    </div>
+    <footer class="reader-footer"><button class="round-btn" id="prevPage" aria-label="Halaman sebelumnya" title="Halaman sebelumnya"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><div class="page-progress"><input type="range" id="pageSlider" min="1" max="1" value="1" aria-label="Posisi membaca"><span class="page-label" id="pageLabel">1 / 1</span></div><button class="round-btn" id="nextPage" aria-label="Halaman berikutnya" title="Halaman berikutnya"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></footer>
+    <button class="selection-action" id="selectionTranslate">Terjemahkan pilihan</button>
+    <div class="settings-pop" id="settingsPop">
+      <h3>Kenyamanan membaca</h3>
+      <div class="setting-row"><span>Ukuran teks</span><span class="row"><button class="round-btn" id="fontDown" aria-label="Perkecil teks">−</button><button class="round-btn" id="fontUp" aria-label="Perbesar teks">+</button></span></div>
+      <div class="setting-row"><label for="lineHeight">Jarak baris</label><select id="lineHeight"><option value="1.6">Rapat</option><option value="1.8">Nyaman</option><option value="2">Lapang</option><option value="2.2">Sangat lapang</option></select></div>
+      <div class="setting-row"><span>Tema halaman</span><div class="theme-options"><button class="theme-choice" data-reader-theme="light">Terang</button><button class="theme-choice" data-reader-theme="sepia">Senja</button><button class="theme-choice" data-reader-theme="night">Malam</button></div></div>
+      <div class="setting-row"><label for="autoTranslate">Terjemah otomatis</label><input id="autoTranslate" type="checkbox"></div>
+      <div class="setting-row"><span>Mode fokus</span><input id="focusMode" type="checkbox"></div>
+      <div class="setting-row"><span>Target bahasa</span><select id="targetLanguage"><option value="id">Indonesia</option><option value="en">English</option><option value="ja">日本語</option><option value="zh-CN">中文</option><option value="ko">한국어</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option></select></div>
+    </div>
+    <div class="bookmark-pop" id="bookmarkPop"><h3>Penanda halaman</h3><div class="bookmark-list" id="bookmarkList"></div></div>
+  </section>
+  <div class="drop-hint" id="dropHint">Lepaskan PDF atau EPUB di sini</div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="modal-backdrop" id="editBookModal">
+    <form class="modal book-editor" id="bookForm">
+      <div class="editor-header"><div><h2>Edit informasi buku</h2><p>Perbarui detail, sampul, dan informasi seri sesukamu.</p></div><button class="icon-btn" type="button" id="closeBookEditor" aria-label="Tutup editor">×</button></div>
+      <div class="editor-layout">
+        <section>
+          <div class="editor-cover" id="editorCover"><img id="editorCoverImage" alt="" hidden><div class="editor-cover-title" id="editorCoverTitle">Judul buku</div><div class="editor-cover-author" id="editorCoverAuthor">Nama penulis</div></div>
+          <div class="editor-cover-controls">
+            <button class="soft-btn" type="button" id="chooseCoverBtn">Pilih gambar sampul</button>
+            <input id="coverFileInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+            <button class="text-btn" type="button" id="clearCoverBtn">Hapus gambar sampul</button>
+            <label class="editor-field"><span>Warna sampul</span><select id="bookColor"><option value="0">Hijau hutan</option><option value="1">Cokelat hangat</option><option value="2">Biru senja</option><option value="3">Merah bata</option><option value="4">Biru kabut</option><option value="5">Emas tua</option><option value="6">Hijau lumut</option><option value="7">Ungu lembut</option></select></label>
+          </div>
+        </section>
+        <div class="editor-fields">
+          <div class="editor-field full"><label for="editTitle">Judul buku *</label><input id="editTitle" name="title" maxlength="160" required></div>
+          <div class="editor-field"><label for="editAuthor">Penulis</label><input id="editAuthor" name="author" maxlength="120"></div>
+          <div class="editor-field"><label for="editSeries">Seri</label><input id="editSeries" name="series" maxlength="120"></div>
+          <div class="editor-field"><label for="editVolume">Volume / edisi</label><input id="editVolume" name="volume" maxlength="40"></div>
+          <div class="editor-field"><label for="editPublisher">Penerbit</label><input id="editPublisher" name="publisher" maxlength="120"></div>
+          <div class="editor-field"><label for="editIsbn">ISBN / ID</label><input id="editIsbn" name="isbn" maxlength="80"></div>
+          <div class="editor-field"><label for="editLanguage">Bahasa</label><input id="editLanguage" name="language" maxlength="60" placeholder="Contoh: Jepang"></div>
+          <div class="editor-field full"><label for="editDescription">Deskripsi / catatan</label><textarea id="editDescription" name="description" maxlength="1200"></textarea></div>
+        </div>
+      </div>
+      <div class="editor-actions"><button class="soft-btn" type="button" id="autoMetadataBtn">Isi otomatis dari file</button><div class="editor-actions-right"><button class="soft-btn" type="button" id="cancelBookEdit">Batal</button><button class="primary-btn" type="submit">Simpan perubahan</button></div></div>
+    </form>
+  </div>
+  <div class="modal-backdrop" id="privacyModal"><section class="modal"><h2>Terjemahkan teks?</h2><p id="privacyMessage">Teks yang dipilih akan dikirim ke layanan MyMemory untuk diterjemahkan. Buku tetap tersimpan dan dibaca secara lokal. Hindari menerjemahkan bagian yang berisi informasi pribadi.</p><div class="modal-actions"><button class="soft-btn" id="cancelTranslate">Batal</button><button class="primary-btn" id="confirmTranslate">Lanjutkan</button></div></section></div>
+
+  <script>
+  (() => {
+    "use strict";
+    const DB_NAME = "ruang-baca-library";
+    const STORE = "books";
+    const PALETTES = [
+      ["#597667","#253e36"],["#98765d","#57483e"],["#767b9a","#3e4466"],
+      ["#9b655c","#5a393f"],["#6d8294","#394d61"],["#91764b","#55442e"],
+      ["#708268","#344c3a"],["#846b86","#4d3d5a"]
+    ];
+    const $ = (id) => document.getElementById(id);
+    const state = {books:[], current:null, pdf:null, epub:null, epubRendition:null, page:1, pageCount:1, renderToken:0, pendingText:"", translationAccepted:false, saveTimer:0, sessionStarted:0, themeCycle:0, coverUrls:new Map(), editingBookId:null, pendingCover:null, editorCoverUrl:null};
+    let db;
+    let toastTimer;
+    const safeText = (value) => String(value || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    const openDb = () => new Promise((resolve,reject) => {
+      const request = indexedDB.open(DB_NAME,1);
+      request.onupgradeneeded = () => { if (!request.result.objectStoreNames.contains(STORE)) request.result.createObjectStore(STORE,{keyPath:"id"}); };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error || new Error("Database tidak dapat dibuka."));
+    });
+    const dbRequest = (mode,action) => new Promise((resolve,reject) => {
+      const tx=db.transaction(STORE,mode), store=tx.objectStore(STORE);
+      let request;
+      try { request=action(store); } catch(error) { reject(error); return; }
+      tx.oncomplete=()=>resolve(request ? request.result : undefined);
+      tx.onerror=()=>reject(tx.error || new Error("Penyimpanan lokal gagal."));
+      tx.onabort=()=>reject(tx.error || new Error("Penyimpanan dibatalkan."));
+    });
+    const saveBook = book => dbRequest("readwrite",store=>store.put(book));
+    const showToast = message => {
+      $("toast").textContent=message;
+      $("toast").classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2800);
+    };
+    const formatDate = time => time ? new Intl.DateTimeFormat("id-ID",{day:"numeric",month:"short"}).format(new Date(time)) : "Belum dibaca";
+    const progressOf = book => Math.max(0,Math.min(100,Math.round((book.progress||0)*100)));
+    const coverUrlFor = book => {
+      if(!book.coverBlob)return "";
+      if(!state.coverUrls.has(book.id))state.coverUrls.set(book.id,URL.createObjectURL(book.coverBlob));
+      return state.coverUrls.get(book.id);
+    };
+    const releaseCoverUrl = id => {
+      const url=state.coverUrls.get(id);
+      if(url)URL.revokeObjectURL(url);
+      state.coverUrls.delete(id);
+    };
+    const renderLibrary = () => {
+      const query=$("searchInput").value.trim().toLocaleLowerCase("id");
+      const sort=$("sortSelect").value;
+      const books=state.books.filter(book=>`${book.title} ${book.author||""} ${book.series||""} ${book.publisher||""}`.toLocaleLowerCase("id").includes(query));
+      books.sort((a,b)=>sort==="title" ? a.title.localeCompare(b.title,"id") : sort==="progress" ? (b.progress||0)-(a.progress||0) : (b.lastRead||0)-(a.lastRead||0));
+      $("bookCount").textContent=state.books.length;
+      $("readingCount").textContent=state.books.filter(book=>(book.progress||0)>0&&(book.progress||0)<1).length;
+      $("minutesRead").textContent=Math.floor(state.books.reduce((sum,b)=>sum+(b.minutes||0),0));
+      $("shelfSubtitle").textContent=state.books.length ? `${state.books.length} buku tersimpan di perangkat ini.` : "Cerita-cerita yang menunggu untuk dibuka kembali.";
+      const grid=$("bookGrid");
+      if(!books.length){
+        const hasBooks=state.books.length>0;
+        grid.innerHTML=`<div class="empty-state"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20"/></svg></div><h3>${hasBooks?"Tidak ada buku yang cocok":"Rak bukumu masih kosong"}</h3><p>${hasBooks?"Coba kata kunci lain.":"Tambahkan file PDF atau EPUB milikmu untuk mulai membangun perpustakaan pribadi."}</p>${hasBooks?"":'<button class="primary-btn" id="emptyAddBtn">Pilih buku</button>'}</div>`;
+        const emptyBtn=$("emptyAddBtn"); if(emptyBtn) emptyBtn.addEventListener("click",()=> $("fileInput").click());
+        return;
+      }
+      grid.innerHTML=books.map(book=>{
+        const palette=PALETTES[book.color%PALETTES.length];
+        const type=(book.type||"").toUpperCase();
+        const coverUrl=coverUrlFor(book);
+        const series=book.series?[book.series,book.volume].filter(Boolean).join(" · "):"";
+        return `<article class="book-card" data-book="${safeText(book.id)}" tabindex="0" role="button" aria-label="Buka ${safeText(book.title)}"><div class="book-cover-actions"><button class="edit-book" data-edit="${safeText(book.id)}" aria-label="Edit informasi ${safeText(book.title)}" title="Edit informasi buku"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/></svg></button><button class="remove-book" data-remove="${safeText(book.id)}" aria-label="Hapus ${safeText(book.title)}" title="Hapus dari rak">×</button></div><div class="cover${coverUrl?" has-image":""}" style="background:linear-gradient(145deg,${palette[0]},${palette[1]})">${coverUrl?`<img class="cover-image" src="${coverUrl}" alt="Sampul ${safeText(book.title)}">`:""}<div class="cover-spine"></div><div class="cover-title">${safeText(book.title)}</div><div class="cover-author">${safeText(book.author||"PENULIS TIDAK DIKETAHUI")}</div><div class="cover-kicker">${safeText(series||`${type} · RUANG BACA`)}</div></div><div class="book-info"><div class="book-title" title="${safeText(book.title)}">${safeText(book.title)}</div>${book.author?`<div class="book-series">${safeText(book.author)}${series?` · ${safeText(series)}`:""}</div>`:""}<div class="book-meta"><span>${type}</span><span>${book.progress?progressOf(book)+"% selesai":formatDate(book.lastRead)}</span></div><div class="progress-track"><div class="progress-fill" style="width:${progressOf(book)}%"></div></div></div></article>`;
+      }).join("");
+      grid.querySelectorAll(".book-card").forEach(card=>{
+        card.addEventListener("click",event=>{if(!event.target.closest("[data-remove],[data-edit]")) openBook(card.dataset.book);});
+        card.addEventListener("keydown",event=>{if(event.target.closest("button"))return;if(event.key==="Enter"||event.key===" "){event.preventDefault();openBook(card.dataset.book);}});
+      });
+      grid.querySelectorAll("[data-edit]").forEach(button=>button.addEventListener("click",event=>{event.stopPropagation();openBookEditor(button.dataset.edit);}));
+      grid.querySelectorAll("[data-remove]").forEach(button=>button.addEventListener("click",event=>{event.stopPropagation();removeBook(button.dataset.remove);}));
+    };
+    const loadLibrary = async () => {
+      try { db=await openDb(); state.books=(await dbRequest("readonly",store=>store.getAll()))||[]; renderLibrary(); }
+      catch(error){console.error(error);showToast("Penyimpanan tidak tersedia. Coba buka aplikasi di browser biasa.");}
+    };
+    const titleFromFile = name => name.replace(/\.(pdf|epub)$/i,"").replace(/[_-]+/g," ").trim()||"Buku tanpa judul";
+    const readFileMetadata = async book => {
+      const metadata={};
+      if(book.type==="epub"&&window.ePub){
+        const parsed=window.ePub(book.blob);
+        try{
+          await parsed.ready;
+          const info=parsed.package.metadata||{};
+          if(info.title)metadata.title=info.title;
+          if(info.creator)metadata.author=info.creator;
+          if(info.publisher)metadata.publisher=info.publisher;
+          if(info.description)metadata.description=info.description;
+          if(info.identifier)metadata.isbn=info.identifier;
+          if(info.language)metadata.language=info.language;
+          if(info.series)metadata.series=info.series;
+          if(info.series_index)metadata.volume=String(info.series_index);
+          const coverUrl=await parsed.coverUrl();
+          if(coverUrl){
+            try{
+              const response=await fetch(coverUrl);
+              if(response.ok){const cover=await response.blob();if(cover.type.startsWith("image/"))metadata.coverBlob=cover;}
+            }catch(error){console.warn("Sampul EPUB tidak dapat diekstrak:",error);}
+          }
+        }finally{parsed.destroy();}
+      }else if(book.type==="pdf"&&window.pdfjsLib){
+        const doc=await pdfjsLib.getDocument({data:await book.blob.arrayBuffer()}).promise;
+        try{
+          const result=await doc.getMetadata();
+          const info=result&&result.info||{};
+          if(info.Title)metadata.title=info.Title;
+          if(info.Author)metadata.author=info.Author;
+          if(info.Subject)metadata.description=info.Subject;
+          if(info.ISBN)metadata.isbn=info.ISBN;
+          if(info.Keywords)metadata.description=[metadata.description,info.Keywords].filter(Boolean).join(" · ");
+          metadata.pageCount=doc.numPages;
+          if(doc.numPages){
+            const page=await doc.getPage(1);
+            const base=page.getViewport({scale:1});
+            const scale=Math.min(.65,400/base.width,600/base.height);
+            const viewport=page.getViewport({scale});
+            const canvas=document.createElement("canvas");
+            canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+            await page.render({canvasContext:canvas.getContext("2d",{alpha:false}),viewport}).promise;
+            metadata.coverBlob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",.86));
+          }
+        }finally{await doc.destroy();}
+      }
+      return metadata;
+    };
+    const importFiles = async files => {
+      const allowed=Array.from(files).filter(file=>/\.(pdf|epub)$/i.test(file.name));
+      if(!allowed.length){showToast("Pilih file dengan format PDF atau EPUB.");return;}
+      for(const file of allowed){
+        if(file.size>150*1024*1024){showToast(`${file.name}: ukuran file maksimal 150 MB.`);continue;}
+        const type=file.name.toLowerCase().endsWith(".pdf")?"pdf":"epub";
+        const duplicate=state.books.find(book=>book.name===file.name&&book.size===file.size);
+        if(duplicate){showToast(`${file.name} sudah ada di rak.`);continue;}
+        const book={id:crypto.randomUUID?crypto.randomUUID():`${Date.now()}-${Math.random().toString(16).slice(2)}`,name:file.name,title:titleFromFile(file.name),author:"",series:"",volume:"",publisher:"",description:"",isbn:"",language:"",coverBlob:null,type,size:file.size,blob:file,progress:0,page:1,pageCount:1,lastRead:0,minutes:0,color:state.books.length%PALETTES.length,addedAt:Date.now()};
+        try {
+          Object.assign(book,await readFileMetadata(book));
+          await saveBook(book);
+          state.books.push(book);
+          renderLibrary();
+          showToast(`“${book.title}” ditambahkan ke rak.`);
+        } catch(error){console.error(error);showToast(`Tidak dapat membaca ${file.name}. Pastikan file tidak rusak.`);}
+      }
+    };
+    const removeBook = async id => {
+      const book=state.books.find(item=>item.id===id);
+      if(!book||!window.confirm(`Hapus “${book.title}” dari rak? File dan progres lokal akan ikut dihapus.`)) return;
+      try{await dbRequest("readwrite",store=>store.delete(id));releaseCoverUrl(id);state.books=state.books.filter(item=>item.id!==id);renderLibrary();showToast("Buku dihapus dari rak.");}
+      catch(error){console.error(error);showToast("Buku tidak dapat dihapus.");}
+    };
+    const renderEditorCover = () => {
+      const palette=PALETTES[Number($("bookColor").value)||0];
+      $("editorCover").style.background=`linear-gradient(145deg,${palette[0]},${palette[1]})`;
+      $("editorCoverTitle").textContent=$("editTitle").value.trim()||"Judul buku";
+      $("editorCoverAuthor").textContent=$("editAuthor").value.trim()||"Nama penulis";
+      $("editorCoverImage").hidden=!state.editorCoverUrl;
+      $("editorCoverImage").src=state.editorCoverUrl||"";
+    };
+    const openBookEditor = id => {
+      const book=state.books.find(item=>item.id===id);
+      if(!book)return;
+      state.editingBookId=id;
+      state.pendingCover=book.coverBlob||null;
+      state.editorCoverUrl=state.pendingCover?URL.createObjectURL(state.pendingCover):"";
+      $("editTitle").value=book.title||"";
+      $("editAuthor").value=book.author||"";
+      $("editSeries").value=book.series||"";
+      $("editVolume").value=book.volume||"";
+      $("editPublisher").value=book.publisher||"";
+      $("editIsbn").value=book.isbn||"";
+      $("editLanguage").value=book.language||"";
+      $("editDescription").value=book.description||"";
+      $("bookColor").value=String(book.color||0);
+      $("coverFileInput").value="";
+      renderEditorCover();
+      $("editBookModal").classList.add("open");
+      $("editTitle").focus();
+    };
+    const closeBookEditor = () => {
+      $("editBookModal").classList.remove("open");
+      if(state.editorCoverUrl)URL.revokeObjectURL(state.editorCoverUrl);
+      state.editorCoverUrl="";
+      state.pendingCover=null;
+      state.editingBookId=null;
+      $("coverFileInput").value="";
+    };
+    const useEditorCover = blob => {
+      if(state.editorCoverUrl)URL.revokeObjectURL(state.editorCoverUrl);
+      state.pendingCover=blob;
+      state.editorCoverUrl=blob?URL.createObjectURL(blob):"";
+      renderEditorCover();
+    };
+    const fillEditorMetadata = async () => {
+      const book=state.books.find(item=>item.id===state.editingBookId);
+      if(!book)return;
+      const button=$("autoMetadataBtn");
+      button.disabled=true;button.textContent="Membaca metadata…";
+      try{
+        const metadata=await readFileMetadata(book);
+        const fields={title:"editTitle",author:"editAuthor",series:"editSeries",volume:"editVolume",publisher:"editPublisher",isbn:"editIsbn",language:"editLanguage",description:"editDescription"};
+        Object.entries(fields).forEach(([key,id])=>{if(metadata[key])$(id).value=metadata[key];});
+        if(metadata.coverBlob)useEditorCover(metadata.coverBlob);
+        renderEditorCover();
+        showToast("Informasi yang tersedia dari file sudah diisi. Periksa sebelum menyimpan.");
+      }catch(error){console.error(error);showToast("Metadata tidak dapat dibaca dari file ini.");}
+      finally{button.disabled=false;button.textContent="Isi otomatis dari file";}
+    };
+    const saveBookInformation = async event => {
+      event.preventDefault();
+      if(!$("bookForm").reportValidity())return;
+      const book=state.books.find(item=>item.id===state.editingBookId);
+      if(!book)return;
+      const oldCover=book.coverBlob;
+      const updated={...book,
+        title:$("editTitle").value.trim(),
+        author:$("editAuthor").value.trim(),
+        series:$("editSeries").value.trim(),
+        volume:$("editVolume").value.trim(),
+        publisher:$("editPublisher").value.trim(),
+        isbn:$("editIsbn").value.trim(),
+        language:$("editLanguage").value.trim(),
+        description:$("editDescription").value.trim(),
+        color:Number($("bookColor").value),
+        coverBlob:state.pendingCover
+      };
+      try{
+        await saveBook(updated);
+        Object.assign(book,updated);
+        if(oldCover!==book.coverBlob)releaseCoverUrl(book.id);
+        closeBookEditor();
+        renderLibrary();
+        showToast("Informasi buku berhasil disimpan.");
+      }catch(error){console.error(error);showToast("Perubahan tidak dapat disimpan ke perangkat.");}
+    };
+    const closeReader = async () => {
+      clearTimeout(state.saveTimer);
+      if(state.sessionStarted&&state.current){
+        state.current.minutes=(state.current.minutes||0)+(Date.now()-state.sessionStarted)/60000;
+        state.current.lastRead=Date.now();
+        try{await saveBook(state.current);}catch(error){console.error(error);}
+      }
+      state.sessionStarted=0;
+      if(state.epubRendition){state.epubRendition.destroy();state.epubRendition=null;}
+      if(state.epub){state.epub.destroy();state.epub=null;}
+      if(state.pdf){state.pdf.destroy();state.pdf=null;}
+      window.speechSynthesis?.cancel();
+      $("reader").classList.remove("active");
+      $("reader").setAttribute("aria-hidden","true");
+      document.body.classList.remove("focus-mode");
+      $("focusMode").checked=false;
+      state.current=null;
+      renderLibrary();
+    };
+    const openBook = async id => {
+      const book=state.books.find(item=>item.id===id);
+      if(!book)return;
+      if(!window.pdfjsLib||!window.ePub){showToast("Pembaca PDF/EPUB gagal dimuat. Periksa koneksi internet lalu muat ulang.");return;}
+      state.current=book;state.page=book.page||1;state.pageCount=book.pageCount||1;state.sessionStarted=Date.now();
+      $("readerTitle").textContent=book.title;
+      $("readerChapter").textContent=book.author||`${book.type.toUpperCase()} · progres tersimpan lokal`;
+      $("reader").classList.add("active");$("reader").setAttribute("aria-hidden","false");$("settingsPop").classList.remove("open");
+      $("readerBody").classList.remove("translation-open");
+      $("translationResult").textContent="Pilih teks lalu tekan tombol terjemahkan, atau terjemahkan halaman ini.";
+      $("translationSource").textContent="";
+      try{
+        if(book.type==="pdf"){
+          const bytes=await book.blob.arrayBuffer();
+          state.pdf=await pdfjsLib.getDocument({data:bytes}).promise;
+          state.pageCount=state.pdf.numPages;
+          state.page=Math.max(1,Math.min(book.page||1,state.pageCount));
+          updatePageControls();await renderPdfPage(state.page);
+        }else{
+          state.epub=window.ePub(book.blob);
+          await state.epub.ready;
+          const meta=state.epub.package.metadata||{};
+          const spineLength=state.epub.spine.spineItems.length||1;
+          state.pageCount=spineLength;
+          state.page=Math.max(1,Math.min(book.page||1,spineLength));
+          const frame=document.createElement("div");frame.className="epub-frame";
+          $("readerPage").className="reader-page epub-page";$("readerPage").replaceChildren(frame);
+          state.epubRendition=state.epub.renderTo(frame,{width:"100%",height:"100%",flow:"paginated",spread:"none",allowScriptedContent:false});
+          state.epubRendition.on("relocated",location=>{
+            const index=location.start?location.start.index:0;
+            state.page=index+1;state.current.page=state.page;state.current.pageCount=state.pageCount;
+            state.current.cfi=location.start&&location.start.cfi?location.start.cfi:"";
+            state.current.progress=(index+(location.start&&location.start.percentage||0))/state.pageCount;
+            $("readerChapter").textContent=location.start&&location.start.href?location.start.href.split("/").pop().replace(/\.[^.]+$/,""):meta.title||"EPUB";
+            updatePageControls();scheduleSave();
+            if($("autoTranslate").checked) requestTranslation(readCurrentText(),false);
+          });
+          state.epubRendition.on("selected",(cfiRange,contents)=>{
+            const selection=contents&&contents.window&&contents.window.getSelection();
+            if(!selection||!selection.toString().trim())return;
+            const range=selection.getRangeAt(0),rect=range.getBoundingClientRect();
+            const frame=contents.iframe?contents.iframe.getBoundingClientRect():{left:0,top:0};
+            showSelectionAction(rect,frame.left,frame.top);
+          });
+          const fontSize=parseFloat(getComputedStyle($("readerPage")).fontSize);
+          state.epubRendition.themes.override("font-size",`${fontSize}px`);
+          state.epubRendition.themes.override("line-height",$("lineHeight").value);
+          state.epubRendition.themes.override("color",getComputedStyle(document.documentElement).getPropertyValue("--reader-ink").trim());
+          state.epubRendition.themes.override("background-color",getComputedStyle(document.documentElement).getPropertyValue("--reader-bg").trim());
+          await state.epubRendition.display();
+          if(book.cfi) await state.epubRendition.display(book.cfi);
+          else {
+            const target=state.epub.spine.get(state.page-1);
+            if(target) await state.epubRendition.display(target.href);
+          }
+          setTimeout(()=>{if($("autoTranslate").checked)requestTranslation(readCurrentText(),false);},800);
+          updatePageControls();
+        }
+      }catch(error){console.error(error);showToast("Buku gagal dibuka. File mungkin rusak atau format tidak didukung.");await closeReader();}
+    };
+    const updatePageControls = () => {
+      $("pageSlider").max=Math.max(1,state.pageCount);
+      $("pageSlider").value=Math.max(1,state.page);
+      $("pageLabel").textContent=`${state.page} / ${state.pageCount}`;
+      $("prevPage").disabled=state.page<=1;
+      $("nextPage").disabled=state.page>=state.pageCount;
+    };
+    const scheduleSave = () => {
+      if(!state.current)return;
+      clearTimeout(state.saveTimer);
+      state.saveTimer=setTimeout(()=>saveBook(state.current).catch(error=>{console.error(error);showToast("Progres membaca tidak dapat disimpan.");}),700);
+      renderLibrary();
+    };
+    const renderPdfPage = async pageNumber => {
+      if(!state.pdf||!state.current)return;
+      const token=++state.renderToken;
+      const page=await state.pdf.getPage(pageNumber);
+      if(token!==state.renderToken)return;
+      const base=page.getViewport({scale:1});
+      const maxWidth=Math.min(740,window.innerWidth-52);
+      const viewport=page.getViewport({scale:Math.min(2.2,maxWidth/base.width)});
+      const canvas=document.createElement("canvas");
+      const context=canvas.getContext("2d",{alpha:false});
+      const ratio=Math.min(window.devicePixelRatio||1,2);
+      canvas.width=Math.floor(viewport.width*ratio);canvas.height=Math.floor(viewport.height*ratio);
+      canvas.style.width=`${viewport.width}px`;canvas.style.height=`${viewport.height}px`;
+      const pageElement=$("readerPage");pageElement.className="reader-page";pageElement.replaceChildren(canvas);
+      await page.render({canvasContext:context,viewport,transform:ratio!==1?[ratio,0,0,ratio,0,0]:null}).promise;
+      if(token!==state.renderToken)return;
+      const content=await page.getTextContent();
+      pageElement.dataset.text=content.items.map(item=>item.str||"").join(" ").replace(/\s+/g," ").trim();
+      const num=document.createElement("div");num.className="page-number";num.textContent=`${pageNumber} / ${state.pageCount}`;pageElement.append(num);
+      state.page=pageNumber;state.current.page=pageNumber;state.current.pageCount=state.pageCount;state.current.progress=pageNumber/state.pageCount;state.current.lastRead=Date.now();
+      $("readerChapter").textContent=`PDF · halaman ${pageNumber}`;
+      updatePageControls();scheduleSave();
+      if($("autoTranslate").checked)requestTranslation(readCurrentText(),false);
+    };
+    const readCurrentText = () => {
+      if(state.current&&state.current.type==="pdf")return $("readerPage").dataset.text||"";
+      if(state.epubRendition){
+        const content=state.epubRendition.getContents();
+        return content.map(item=>item.document&&item.document.body?item.document.body.innerText:"").join("\n").replace(/\s+/g," ").trim().slice(0,4000);
+      }
+      return "";
+    };
+    const setReaderTheme = theme => {
+      const palette=theme==="night"?["#202622","#d8dacd"]:theme==="sepia"?["#f3e8d2","#463b30"]:["#f8f3e8","#34352f"];
+      document.documentElement.style.setProperty("--reader-bg",palette[0]);
+      document.documentElement.style.setProperty("--reader-ink",palette[1]);
+      document.querySelectorAll(".theme-choice").forEach(button=>button.classList.toggle("active",button.dataset.readerTheme===theme));
+      localStorage.setItem("ruangbaca.readerTheme",theme);
+      document.body.dataset.theme=theme==="night"?"night":theme==="sepia"?"sepia":"light";
+      if(state.epubRendition){
+        state.epubRendition.themes.override("color",palette[1]);
+        state.epubRendition.themes.override("background-color",palette[0]);
+      }
+    };
+    const detectLanguage = text => {
+      if(/[\u3040-\u30ff]/.test(text))return "ja";
+      if(/[\uac00-\ud7af]/.test(text))return "ko";
+      if(/[\u4e00-\u9fff]/.test(text))return "zh-CN";
+      if(/[\u0400-\u04ff]/.test(text))return "ru";
+      if(/[\u0600-\u06ff]/.test(text))return "ar";
+      if(/[¿¡ñáéíóú]/i.test(text))return "es";
+      const words=text.toLocaleLowerCase().match(/[a-zà-ÿ]+/g)||[];
+      const hasAny=terms=>terms.some(term=>words.includes(term));
+      if(/[ß]/i.test(text)||hasAny(["der","die","das","und","nicht","ist","ein","eine","ich","mit"]))return "de";
+      if(/[àâçèêëîïôùûÿœ]/i.test(text)||hasAny(["le","les","des","une","est","que","vous","mais","dans","pour"]))return "fr";
+      if(hasAny(["il","gli","lo","che","non","una","perché","sono","della","questo"]))return "it";
+      if(/[¿¡ñáéíóúü]/i.test(text))return "es";
+      if(/[ãõ]/i.test(text)||hasAny(["que","com","não","uma","para","você","mais","seu"]))return "pt";
+      if(hasAny(["el","los","las","una","pero","como","está","para","porque"]))return "es";
+      return "en";
+    };
+    const splitText = (text,max=450) => {
+      const chunks=[];let current="";
+      const paragraphs=text.split(/(?<=[.!?。！？])\s+|\n+/);
+      for(const paragraph of paragraphs){
+        let part=paragraph.trim();if(!part)continue;
+        while(part.length>max){let cut=part.lastIndexOf(" ",max);if(cut<max*.55)cut=max;chunks.push(part.slice(0,cut));part=part.slice(cut).trim();}
+        if(current&&current.length+part.length+1>max){chunks.push(current);current=part;}
+        else current=current?`${current} ${part}`:part;
+      }
+      if(current)chunks.push(current);
+      return chunks;
+    };
+    const translateText = async (text,target) => {
+      const chunks=splitText(text,450);
+      const translations=[];
+      for(const chunk of chunks){
+        const source=detectLanguage(chunk);
+        if(source===target){translations.push(chunk);continue;}
+        const url=new URL("https://api.mymemory.translated.net/get");
+        url.searchParams.set("q",chunk);url.searchParams.set("langpair",`${source}|${target}`);
+        const response=await fetch(url.toString());
+        if(!response.ok)throw new Error(`Layanan terjemahan merespons ${response.status}.`);
+        const data=await response.json();
+        if(data.responseStatus!==200)throw new Error(data.responseDetails||"Terjemahan tidak tersedia untuk pasangan bahasa ini.");
+        translations.push(data.responseData.translatedText);
+      }
+      return translations.join("\n\n");
+    };
+    const requestTranslation = async (text,askFirst=true) => {
+      text=(text||"").trim();
+      if(!text){showToast("Tidak menemukan teks yang bisa diterjemahkan di halaman ini.");return;}
+      if(text.length>4000)text=text.slice(0,4000);
+      state.pendingText=text;
+      $("readerBody").classList.add("translation-open");
+      $("translationResult").textContent="Menyiapkan terjemahan...";
+      $("translationSource").textContent="";
+      if(askFirst&&!state.translationAccepted){
+        $("privacyModal").classList.add("open");return;
+      }
+      await runTranslation();
+    };
+    const runTranslation = async () => {
+      const text=state.pendingText;
+      const target=$("targetLanguage").value;
+      $("privacyModal").classList.remove("open");
+      $("translationHelp").textContent=`Menerjemahkan ke ${$("targetLanguage").selectedOptions[0].text}. Teks dikirim ke MyMemory.`;
+      $("translationResult").textContent="Sedang menerjemahkan…";
+      try{
+        const result=await translateText(text,target);
+        $("translationResult").textContent=result;
+        $("translationSource").textContent=`Teks sumber · ${text.slice(0,600)}${text.length>600?"…":""}`;
+        state.translationAccepted=true;
+      }catch(error){console.error(error);$("translationResult").textContent=error.message||"Terjemahan gagal. Periksa koneksi internet dan coba lagi.";showToast("Terjemahan tidak berhasil.");}
+    };
+    const changePage = async delta => {
+      const next=Math.max(1,Math.min(state.pageCount,state.page+delta));
+      if(next===state.page)return;
+      if(state.current.type==="pdf"){await renderPdfPage(next);$("readingArea").scrollTop=0;}
+      else if(state.epubRendition){
+        const target=state.epub.spine.get(next-1);
+        if(target)await state.epubRendition.display(target.href);
+      }
+    };
+    const currentSelection = () => window.getSelection?window.getSelection().toString().trim():"";
+    const showSelectionAction = (rect,offsetX=0,offsetY=0) => {
+      $("selectionTranslate").style.left=`${Math.max(8,Math.min(rect.left+offsetX,window.innerWidth-160))}px`;
+      $("selectionTranslate").style.top=`${Math.max(8,rect.top+offsetY-42)}px`;
+      $("selectionTranslate").classList.add("show");
+    };
+
+    $("addBookBtn").addEventListener("click",()=>$("fileInput").click());
+    $("fileInput").addEventListener("change",event=>{importFiles(event.target.files);event.target.value="";});
+    $("bookForm").addEventListener("submit",saveBookInformation);
+    $("chooseCoverBtn").addEventListener("click",()=>$("coverFileInput").click());
+    $("coverFileInput").addEventListener("change",event=>{
+      const file=event.target.files&&event.target.files[0];
+      if(!file)return;
+      const allowedTypes=["image/jpeg","image/png","image/webp","image/gif"];
+      if(!allowedTypes.includes(file.type)||file.size>12*1024*1024){
+        showToast("Pilih sampul JPG, PNG, WebP, atau GIF berukuran maksimal 12 MB.");
+        event.target.value="";
+        return;
+      }
+      useEditorCover(file);
+    });
+    $("clearCoverBtn").addEventListener("click",()=>useEditorCover(null));
+    $("autoMetadataBtn").addEventListener("click",fillEditorMetadata);
+    $("closeBookEditor").addEventListener("click",closeBookEditor);
+    $("cancelBookEdit").addEventListener("click",closeBookEditor);
+    $("editBookModal").addEventListener("click",event=>{if(event.target===$("editBookModal"))closeBookEditor();});
+    ["editTitle","editAuthor"].forEach(id=>$(id).addEventListener("input",renderEditorCover));
+    $("bookColor").addEventListener("change",renderEditorCover);
+    document.addEventListener("keydown",event=>{if(event.key==="Escape"&&$("editBookModal").classList.contains("open"))closeBookEditor();});
+    $("homeBrand").addEventListener("click",closeReader);
+    $("closeReader").addEventListener("click",closeReader);
+    $("searchInput").addEventListener("input",renderLibrary);
+    $("sortSelect").addEventListener("change",renderLibrary);
+    $("homeThemeBtn").addEventListener("click",()=>{
+      const themes=["light","sepia","night"];state.themeCycle=(state.themeCycle+1)%themes.length;
+      const theme=themes[state.themeCycle];document.body.dataset.theme=theme==="light"?"":theme;
+      localStorage.setItem("ruangbaca.homeTheme",theme);
+      showToast(`Tema ${theme==="light"?"terang":theme==="sepia"?"senja":"malam"} aktif.`);
+    });
+    $("prevPage").addEventListener("click",()=>changePage(-1).catch(error=>{console.error(error);showToast("Halaman tidak dapat dibuka.");}));
+    $("nextPage").addEventListener("click",()=>changePage(1).catch(error=>{console.error(error);showToast("Halaman tidak dapat dibuka.");}));
+    $("pageSlider").addEventListener("change",async event=>{
+      const target=Number(event.target.value);
+      if(state.current&&state.current.type==="pdf")await renderPdfPage(target);
+      else if(state.epubRendition&&state.epub){const item=state.epub.spine.get(target-1);if(item)await state.epubRendition.display(item.href);}
+    });
+    $("translateBtn").addEventListener("click",()=>requestTranslation(readCurrentText()));
+    $("selectionTranslate").addEventListener("click",()=>{
+      const text=currentSelection();
+      if(text)requestTranslation(text);
+      $("selectionTranslate").classList.remove("show");
+    });
+    $("cancelTranslate").addEventListener("click",()=>$("privacyModal").classList.remove("open"));
+    $("confirmTranslate").addEventListener("click",()=>{state.translationAccepted=true;runTranslation();});
+    $("readerSettingsBtn").addEventListener("click",()=>{$("bookmarkPop").classList.remove("open");$("settingsPop").classList.toggle("open");});
+    $("autoTranslate").addEventListener("change",()=>{
+      if($("autoTranslate").checked){
+        showToast("Terjemah otomatis aktif. Teks halaman dikirim ke MyMemory saat berpindah halaman.");
+        const text=readCurrentText();
+        if(text)requestTranslation(text);
+      }else showToast("Terjemah otomatis dinonaktifkan.");
+    });
+    $("focusMode").addEventListener("change",event=>document.body.classList.toggle("focus-mode",event.target.checked));
+    document.querySelectorAll("[data-reader-theme]").forEach(button=>button.addEventListener("click",()=>setReaderTheme(button.dataset.readerTheme)));
+    $("fontUp").addEventListener("click",()=>{const page=$("readerPage");const size=Math.min(parseFloat(getComputedStyle(page).fontSize)+1,30);page.style.fontSize=`${size}px`;if(state.epubRendition)state.epubRendition.themes.override("font-size",`${size}px`);localStorage.setItem("ruangbaca.fontSize",size);});
+    $("fontDown").addEventListener("click",()=>{const page=$("readerPage");const size=Math.max(parseFloat(getComputedStyle(page).fontSize)-1,14);page.style.fontSize=`${size}px`;if(state.epubRendition)state.epubRendition.themes.override("font-size",`${size}px`);localStorage.setItem("ruangbaca.fontSize",size);});
+    $("lineHeight").addEventListener("change",event=>{ $("readerPage").style.lineHeight=event.target.value;localStorage.setItem("ruangbaca.lineHeight",event.target.value);if(state.epubRendition)state.epubRendition.themes.override("line-height",event.target.value);});
+    $("targetLanguage").addEventListener("change",event=>localStorage.setItem("ruangbaca.targetLanguage",event.target.value));
+    $("autoTranslate").addEventListener("change",event=>localStorage.setItem("ruangbaca.autoTranslate",String(event.target.checked)));
+    $("speakBtn").addEventListener("click",()=>{
+      if(!("speechSynthesis" in window)){showToast("Pembacaan suara tidak didukung browser ini.");return;}
+      if(window.speechSynthesis.speaking){window.speechSynthesis.cancel();return;}
+      const text=currentSelection()||readCurrentText();
+      if(!text){showToast("Tidak ada teks yang bisa dibacakan.");return;}
+      const utterance=new SpeechSynthesisUtterance(text.slice(0,8000));
+      utterance.lang=detectLanguage(text);utterance.rate=0.92;
+      window.speechSynthesis.speak(utterance);
+    });
+    const renderBookmarks = () => {
+      const bookmarks=state.current&&state.current.bookmarks||[];
+      $("bookmarkList").innerHTML=bookmarks.length?bookmarks.map((mark,index)=>`<button class="bookmark-item" data-bookmark-index="${index}">${safeText(mark.label||`Halaman ${mark.page}`)}</button>`).join(""):'<p class="bookmark-empty">Belum ada penanda. Tekan ikon penanda saat ingin menyimpan posisi ini.</p>';
+      $("bookmarkList").querySelectorAll("[data-bookmark-index]").forEach(button=>button.addEventListener("click",async()=>{
+        const mark=bookmarks[Number(button.dataset.bookmarkIndex)];
+        if(state.current.type==="pdf")await renderPdfPage(mark.page);
+        else if(state.epubRendition)await state.epubRendition.display(mark.cfi||state.epub.spine.get(mark.page-1).href);
+        $("bookmarkPop").classList.remove("open");
+      }));
+    };
+    $("bookmarkBtn").addEventListener("click",()=>{
+      if(!state.current)return;
+      const marks=state.current.bookmarks||(state.current.bookmarks=[]);
+      const index=marks.findIndex(mark=>mark.page===state.page);
+      if(index<0){
+        marks.push({page:state.page,cfi:state.current.cfi||"",label:`${state.current.type==="epub"?$("readerChapter").textContent+" · ":""}Halaman ${state.page}`});
+        saveBook(state.current).then(()=>showToast(`Penanda halaman ${state.page} disimpan.`)).catch(error=>{console.error(error);showToast("Penanda halaman gagal disimpan.");});
+      }else{
+        marks.splice(index,1);
+        saveBook(state.current).catch(error=>{console.error(error);showToast("Penanda halaman gagal dihapus.");});
+        showToast(`Penanda halaman ${state.page} dihapus.`);
+      }
+      renderBookmarks();
+      $("settingsPop").classList.remove("open");
+      $("bookmarkPop").classList.toggle("open");
+    });
+    document.addEventListener("selectionchange",()=>{
+      const selection=window.getSelection();
+      if(!selection||selection.isCollapsed||!selection.toString().trim()||!$("reader").classList.contains("active")){$("selectionTranslate").classList.remove("show");return;}
+      const range=selection.getRangeAt(0),rect=range.getBoundingClientRect();
+      showSelectionAction(rect);
+    });
+    document.addEventListener("keydown",event=>{
+      if(!$("reader").classList.contains("active")||event.target.matches("input,select,textarea"))return;
+      if(event.key==="Escape"){if($("settingsPop").classList.contains("open"))$("settingsPop").classList.remove("open");else closeReader();}
+      if(event.key==="ArrowLeft")changePage(-1).catch(console.error);
+      if(event.key==="ArrowRight")changePage(1).catch(console.error);
+      if(event.key===" "&&event.target===document.body){event.preventDefault();changePage(1).catch(console.error);}
+    });
+    let dragDepth=0;
+    document.addEventListener("dragenter",event=>{event.preventDefault();dragDepth++;$("dropHint").classList.add("show");});
+    document.addEventListener("dragleave",event=>{event.preventDefault();dragDepth=Math.max(0,dragDepth-1);if(!dragDepth)$("dropHint").classList.remove("show");});
+    document.addEventListener("dragover",event=>event.preventDefault());
+    document.addEventListener("drop",event=>{event.preventDefault();dragDepth=0;$("dropHint").classList.remove("show");if(event.dataTransfer&&event.dataTransfer.files)importFiles(event.dataTransfer.files);});
+    window.addEventListener("resize",()=>{if(state.current&&state.current.type==="pdf")renderPdfPage(state.page).catch(error=>console.error(error));});
+    try{
+      const savedTheme=localStorage.getItem("ruangbaca.homeTheme");
+      if(savedTheme&&savedTheme!=="light")document.body.dataset.theme=savedTheme;
+      state.themeCycle=["light","sepia","night"].indexOf(savedTheme||"light");
+      const readerTheme=localStorage.getItem("ruangbaca.readerTheme")||"light";
+      setReaderTheme(readerTheme);
+      const savedSize=Number(localStorage.getItem("ruangbaca.fontSize"));
+      if(savedSize)$("readerPage").style.fontSize=`${savedSize}px`;
+      $("lineHeight").value=localStorage.getItem("ruangbaca.lineHeight")||"1.8";
+      $("readerPage").style.lineHeight=$("lineHeight").value;
+      $("targetLanguage").value=localStorage.getItem("ruangbaca.targetLanguage")||"id";
+      $("autoTranslate").checked=localStorage.getItem("ruangbaca.autoTranslate")==="true";
+    }catch(error){console.warn("Preferensi tidak dapat disimpan:",error);}
+    if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="./vendor/pdf.worker.min.js";
+    let installPrompt=null;
+    window.addEventListener("beforeinstallprompt",event=>{
+      event.preventDefault();
+      installPrompt=event;
+      $("installBtn").hidden=false;
+    });
+    $("installBtn").addEventListener("click",async()=>{
+      if(!installPrompt){showToast("Di Chrome Android, buka menu ⋮ lalu pilih “Install app” atau “Tambahkan ke layar utama”.");return;}
+      installPrompt.prompt();
+      const choice=await installPrompt.userChoice;
+      if(choice.outcome==="accepted")showToast("Ruang Baca siap dipasang di perangkatmu.");
+      installPrompt=null;
+      $("installBtn").hidden=true;
+    });
+    window.addEventListener("appinstalled",()=>{
+      installPrompt=null;
+      $("installBtn").hidden=true;
+      showToast("Ruang Baca berhasil dipasang.");
+    });
+    window.addEventListener("offline",()=>showToast("Kamu offline. Rak dan file PDF/EPUB lokal tetap bisa dibaca."));
+    window.addEventListener("online",()=>showToast("Koneksi kembali. Terjemahan online tersedia."));
+    if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){
+      navigator.serviceWorker.register("./sw.js")
+        .catch(error=>{console.error("Service worker gagal dipasang:",error);if(navigator.onLine)showToast("Cache offline belum siap. Buka aplikasi melalui HTTPS lalu muat ulang.");});
+    }
+    loadLibrary();
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+{
+  "id": "./Rak%20Buku.html",
+  "name": "Ruang Baca — Rak Buku Offline",
+  "short_name": "Ruang Baca",
+  "description": "Rak novel pribadi dan pembaca PDF serta EPUB yang nyaman, dapat digunakan offline.",
+  "lang": "id",
+  "start_url": "./Rak%20Buku.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#f7f4ed",
+  "theme_color": "#f7f4ed",
+  "categories": ["books", "reading"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
